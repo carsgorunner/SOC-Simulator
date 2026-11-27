@@ -105,21 +105,34 @@ SOC.phases = SOC.phases || {};
     // Leads the player uncovered in walkthroughs that relate to this control.
     const leads = Object.keys(SOC.state.leads).map((id) => SOC.leads[id]).filter((l) => l && l.control === c.id);
 
+    const docType = SOC.docs.meta(c).type;
     const rows = ev.rows.map((r, i) => {
       const flagged = !!t.flags[i];
       const cls = reviewing ? (flagged ? "row-flag" : "") : (r.exception ? "row-bad" : flagged ? "row-warn" : "");
       return h("tr", { class: cls },
         h("td", { class: "flag-cell" },
           h("input", { type: "checkbox", "aria-label": `Flag row ${i + 1} as an exception`, checked: flagged, disabled: !reviewing, onchange: (e) => { t.flags[i] = e.target.checked; SOC.save(); SOC.render(); } })),
+        h("td", { class: "doc-cell" },
+          h("button", { type: "button", class: "doc-btn", title: "Open the underlying document", "aria-label": `Open document for ${r.cells[0]}`, onclick: () => SOC.docs.open(SOC.docs.rowDoc(c, i)) }, "📄")),
         r.cells.map((cell) => h("td", null, cell)),
         reviewing ? null : h("td", { class: "small" }, (r.exception ? "✗ " : flagged ? "○ " : "") + (r.exception || flagged ? r.why : "")));
     });
+
+    const docHint = {
+      ticket: "Each row links to its ticket. The activity history lists events in date order.",
+      log: "Each row links to the raw system log it was summarized from.",
+      report: "Each row links to the signed report or reconciliation.",
+      certificate: "Each row links to the certificate on file.",
+      record: "Each row links to the system record.",
+      config: "This control is tested with a screen capture of the system's settings. Open it from any row.",
+    }[docType];
 
     return h("div", { class: "step" + (reviewing ? "" : " done") },
       h("h3", null, reviewing ? "B. Inspect the evidence and flag exceptions" : "B. Evidence review"),
       h("p", { class: "small" }, h("b", null, "Control: "), c.desc),
       reviewing ? leads.map((l) => h("div", { class: "lead-hint" }, h("b", null, "From your walkthrough: "), l.text)) : null,
-      ui.table(["Exception?", ...ev.columns, ...(reviewing ? [] : ["Result"])], rows, { cls: "evidence" }),
+      h("p", { class: "small" }, "📄 ", docHint),
+      ui.table(["Exception?", "Doc", ...ev.columns, ...(reviewing ? [] : ["Result"])], rows, { cls: "evidence" }),
       reviewing
         ? h("div", { class: "row-end" }, h("span", { class: "hint" }, `${Object.values(t.flags).filter(Boolean).length} flagged`), ui.btn("Submit review", () => submitReview(c)))
         : ui.feedback(t.reviewOk, t.reviewOk
@@ -159,6 +172,7 @@ SOC.phases = SOC.phases || {};
       const t = rec(c.id);
       const doneCount = list.filter((x) => rec(x.id).done).length;
       const owner = SOC.scenario.people.find((p) => p.id === c.owner);
+      const policy = SOC.docs.policyFor(c);
       const idx = list.findIndex((x) => x.id === c.id);
       const nextUndone = list.find((x) => !rec(x.id).done && x.id !== c.id);
 
@@ -167,7 +181,9 @@ SOC.phases = SOC.phases || {};
           SOC.isType1()
             ? "Type 1: confirm each control is suitably designed and has been put in place as of the report date. One instance per control."
             : "Type 2: test whether each control operated effectively across the whole period. Plan the test, inspect the sample, flag exceptions, then judge their impact."),
-        doneCount === 0 ? ui.mentor(h("p", null, "Read every row carefully. Compare dates against the control's own rules. Not every odd-looking row is an exception: if the control did its job, it's not a deviation.")) : null,
+        doneCount === 0 ? ui.mentor(
+          h("p", null, "Start with the policy: it sets the rules each item is judged against. Then read every row carefully. The table is your staff's summary. The 📄 documents are the actual evidence, so open them whenever something looks off."),
+          h("p", null, "Not every odd-looking row is an exception. If the control did its job, it isn't a deviation.")) : null,
         h("div", { class: "test-layout" },
           h("nav", { class: "control-list", "aria-label": "Controls to test" }, list.map((x) =>
             h("button", { type: "button", class: "ctl" + (x.id === c.id ? " active" : "") + (rec(x.id).done ? " done" : ""), onclick: () => { selected = x.id; SOC.render(); } },
@@ -177,6 +193,7 @@ SOC.phases = SOC.phases || {};
               h("div", { class: "ws-head" },
                 h("div", null, h("div", { class: "kicker" }, `${c.id} · ${idx + 1} of ${list.length} · mapped to ${SOC.correctMapping(c).map(SOC.mappingLabel).join(" / ")}`), h("h2", null, c.name)),
                 h("div", { class: "owner" }, ui.avatar(owner, "xs"), h("span", { class: "small" }, owner.name))),
+              policy ? h("button", { type: "button", class: "policy-link", onclick: () => SOC.docs.open(SOC.docs.policyDoc(policy.key)) }, "📘 Policy: ", h("b", null, policy.label)) : null,
               planStep(c, t), reviewStep(c, t), concludeStep(c, t),
               t.done && nextUndone ? h("div", { class: "row-end" }, ui.btn(`Next: ${nextUndone.id} →`, () => { selected = nextUndone.id; SOC.render(); })) : null))),
         doneCount === list.length
