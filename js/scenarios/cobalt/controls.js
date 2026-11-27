@@ -18,7 +18,7 @@ window.SOC = window.SOC || {};
     return U.spreadDates(r, ctx.start, U.addDays(ctx.end, -3), n);
   }
 
-  SOC.controls = [
+  SOC.pack("cobalt").controls = [
     {
       id: "C-01",
       name: "New user access approval",
@@ -314,21 +314,4 @@ window.SOC = window.SOC || {};
       },
     },
   ];
-
-  SOC.controlById = (id) => SOC.controls.find((c) => c.id === id);
-
-  // How many items the methodology says to test.
-  SOC.sampleSizeFor = function (control, isType1) {
-    if (isType1) return 1;
-    switch (control.freq) {
-      case "annual": return 1;
-      case "quarterly": return 2;
-      case "monthly": return 2;
-      case "weekly": return 5;
-      case "daily": return 25;
-      case "automated": return 1;
-      case "adhoc": return Math.min(25, control.population);
-      default: return 25;
-    }
-  };
 })();

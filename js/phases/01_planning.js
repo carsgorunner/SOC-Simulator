@@ -9,6 +9,7 @@ SOC.phases = SOC.phases || {};
   function visibleQuestions() {
     const rt = SOC.state.engagement.reportType;
     return SOC.planningQuestions.filter((q) => {
+      if (q.id === "reportType" && SOC.current.reports.length === 1) return false; // fixed by the scenario
       if (q.soc2Only) return rt === "SOC2";
       if (q.soc1Only) return rt === "SOC1";
       return true;
@@ -121,7 +122,7 @@ SOC.phases = SOC.phases || {};
         active
           ? null
           : h("div", null,
-              ui.mentor(h("p", null, `Good. We're running a ${SOC.reportName()} for ${SOC.periodLabel()}, with Stratus carved out. Next, the walkthroughs: you'll meet each process owner, learn how the system works and find the key controls.`)),
+              ui.mentor(h("p", null, `Good. We're running a ${SOC.reportName()} ${SOC.isType1() ? "as of" : "for"} ${SOC.periodLabel()}, with ${SOC.scenario.subservice.name} ${SOC.isInclusive() ? "included (inclusive method)" : "carved out"}. Next, the walkthroughs: you'll meet each process owner, learn how the system works and find the key controls.`)),
               ui.nextBar("Start walkthroughs →", () => SOC.complete("planning"))));
     },
   };

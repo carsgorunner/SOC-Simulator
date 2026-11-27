@@ -45,15 +45,18 @@ SOC.phases = SOC.phases || {};
         h("p", { class: "muted" }, `Management writes the description using the ${soc1 ? "SOC 1 description requirements in AT-C 320" : "SOC 2 description criteria (DC 200)"}. Your job is to check that it's complete and fairly presented. Tick the items the description should include.`),
         checklist(SOC.descriptionItems, r.description, (d) => (soc1 ? d.soc1 : d.soc2), sub));
 
+      const org = SOC.scenario.serviceOrg.short, subName = SOC.scenario.subservice.name;
       const comp = ui.card(
         h("div", { class: "kicker" }, "Section 3 (continued)"),
         h("h2", null, "Complementary controls"),
         h("h3", null, "Complementary user entity controls (CUECs)"),
-        h("p", { class: "muted" }, "Controls Cobalt Harbor assumes its clients carry out."),
+        h("p", { class: "muted" }, `Controls ${org} assumes its clients carry out.`),
         checklist(SOC.cuecCandidates, r.cuecs, (u) => u.correct, sub),
-        h("h3", null, "Complementary subservice organization controls (CSOCs)"),
-        h("p", { class: "muted" }, "Controls Cobalt Harbor assumes Stratus carries out (carve-out method)."),
-        checklist(SOC.csocCandidates, r.csocs, (u) => u.correct, sub));
+        SOC.csocCandidates.length
+          ? [h("h3", null, "Complementary subservice organization controls (CSOCs)"),
+             h("p", { class: "muted" }, `Controls ${org} assumes ${subName} carries out (carve-out method).`),
+             checklist(SOC.csocCandidates, r.csocs, (u) => u.correct, sub)]
+          : h("p", { class: "muted" }, `No CSOCs to list: ${subName} is included with the inclusive method, so its controls are described and tested in this report instead.`));
 
       const sec4 = ui.card(
         h("div", { class: "kicker" }, "Section 4"),
@@ -103,15 +106,17 @@ SOC.phases = SOC.phases || {};
   };
 
   function opinionFeedback(chosen, correct) {
-    const failed = SOC.failedObjectives().map(SOC.mappingLabel).join(", ");
+    const list = SOC.failedObjectives().map(SOC.mappingLabel);
+    const failed = list.join(" and ");
+    const was = list.length > 1 ? "were" : "was";
     if (correct === "qualified") {
-      if (chosen === "qualified") return `Right. ${failed} was not achieved because of the change management deviations, but everything else holds. That's a qualified opinion: "except for" that matter.`;
-      if (chosen === "unmodified") return `Not this time. ${failed} was not achieved. Exceptions alone don't change the opinion, but a failed objective or criterion does. This calls for a qualified opinion.`;
+      if (chosen === "qualified") return `Right. ${failed} ${was} not achieved ${SOC.text.qualifiedWhy}, but everything else holds. That's a qualified opinion: "except for" that matter.`;
+      if (chosen === "unmodified") return `Not this time. ${failed} ${was} not achieved. Exceptions alone don't change the opinion, but a failed objective or criterion does. This calls for a qualified opinion.`;
       if (chosen === "adverse") return `Too severe. Only ${failed} failed. The problem is significant but not pervasive across the system, so a qualified opinion fits better than an adverse one.`;
       return "A disclaimer is for when you can't get enough evidence. You got the evidence, and it showed a deviation. That calls for a qualified opinion.";
     }
     if (chosen === "unmodified") return SOC.isType1()
-      ? "Right. As of the report date, every control was suitably designed and in place. (A Type 2 would have tested the whole period, and might have found the March branch protection gap.)"
+      ? `Right. As of the report date, every control was suitably designed and in place. (${SOC.text.type1Note})`
       : "Right. Some exceptions were noted, but every objective / criterion was achieved, so the opinion is unmodified. The exceptions still appear in Section 4.";
     return "Every in-scope objective / criterion was achieved, so the opinion should be unmodified. Exceptions are reported in Section 4, but they don't change the opinion by themselves.";
   }

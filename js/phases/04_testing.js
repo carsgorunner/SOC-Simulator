@@ -102,8 +102,8 @@ SOC.phases = SOC.phases || {};
     if (t.step === "plan") return null;
     const ev = SOC.evidenceFor(c);
     const reviewing = t.step === "review";
-    const lead = c.lead && SOC.state.leads[c.lead] ? SOC.leads[c.lead] : null;
-    const leadEmerg = c.id === "C-05" && SOC.state.leads["L-EMERG"] ? SOC.leads["L-EMERG"] : null;
+    // Leads the player uncovered in walkthroughs that relate to this control.
+    const leads = Object.keys(SOC.state.leads).map((id) => SOC.leads[id]).filter((l) => l && l.control === c.id);
 
     const rows = ev.rows.map((r, i) => {
       const flagged = !!t.flags[i];
@@ -118,8 +118,7 @@ SOC.phases = SOC.phases || {};
     return h("div", { class: "step" + (reviewing ? "" : " done") },
       h("h3", null, reviewing ? "B. Inspect the evidence and flag exceptions" : "B. Evidence review"),
       h("p", { class: "small" }, h("b", null, "Control: "), c.desc),
-      lead && reviewing ? h("div", { class: "lead-hint" }, h("b", null, "From your walkthrough: "), lead.text) : null,
-      leadEmerg && reviewing ? h("div", { class: "lead-hint" }, h("b", null, "From your walkthrough: "), leadEmerg.text) : null,
+      reviewing ? leads.map((l) => h("div", { class: "lead-hint" }, h("b", null, "From your walkthrough: "), l.text)) : null,
       ui.table(["Exception?", ...ev.columns, ...(reviewing ? [] : ["Result"])], rows, { cls: "evidence" }),
       reviewing
         ? h("div", { class: "row-end" }, h("span", { class: "hint" }, `${Object.values(t.flags).filter(Boolean).length} flagged`), ui.btn("Submit review", () => submitReview(c)))

@@ -7,6 +7,7 @@ window.SOC = window.SOC || {};
   function fresh() {
     return {
       version: 1,
+      scenarioId: "cobalt",
       phase: "intro",
       completed: {},
       planning: { answers: {}, firstTry: {}, attempts: {} },
@@ -32,14 +33,24 @@ window.SOC = window.SOC || {};
     return fresh();
   }
 
-  SOC.state = load();
   SOC.save = function () {
     try { localStorage.setItem(KEY, JSON.stringify(SOC.state)); } catch (e) { /* ignore */ }
   };
-  SOC.resetGame = function () {
+
+  // Start a scenario from scratch. Packs that offer only one report type set it up front.
+  SOC.startScenario = function (id) {
     SOC.state = fresh();
+    SOC.state.scenarioId = SOC.packs[id] ? id : SOC.packOrder[0];
+    const pack = SOC.loadScenario(SOC.state.scenarioId);
+    if (pack.reports.length === 1) SOC.state.engagement.reportType = pack.reports[0];
     SOC.save();
   };
+  SOC.resetGame = function () { SOC.startScenario(SOC.state.scenarioId); };
+  SOC.hasProgress = () => SOC.state.phase !== "intro" || Object.keys(SOC.state.completed).length > 0;
+
+  SOC.state = load();
+  if (!SOC.packs[SOC.state.scenarioId]) SOC.state.scenarioId = SOC.packOrder[0];
+  SOC.loadScenario(SOC.state.scenarioId);
 
   SOC.isType1 = () => SOC.state.engagement.type === "Type1";
   SOC.isSOC1 = () => SOC.state.engagement.reportType === "SOC1";
@@ -49,6 +60,8 @@ window.SOC = window.SOC || {};
     const p = SOC.scenario.period;
     return SOC.isType1() ? { start: SOC.util.addDays(p.type1.asOf, -30), end: p.type1.asOf } : { start: p.type2.start, end: p.type2.end };
   };
+
+  SOC.isInclusive = () => SOC.scenario.subservice.method === "inclusive";
 
   SOC.criterionById = (id) => SOC.frameworks.soc2.criteria.find((c) => c.id === id);
   SOC.objectiveById = (id) => SOC.frameworks.soc1.objectives.find((o) => o.id === id);
@@ -76,12 +89,13 @@ window.SOC = window.SOC || {};
 
   const evCache = {};
   SOC.evidenceFor = function (control) {
-    const key = control.id + (SOC.isType1() ? "-t1" : "-t2");
+    const seed = control.id + (SOC.isType1() ? "-t1" : "-t2"); // control IDs are unique across scenarios
+    const key = SOC.current.id + ":" + seed;
     if (!evCache[key]) {
       const range = SOC.periodRange();
       evCache[key] = control.evidence({
         n: SOC.sampleSizeFor(control, SOC.isType1()),
-        r: SOC.util.rng(SOC.util.hash(key)),
+        r: SOC.util.rng(SOC.util.hash(seed)),
         type1: SOC.isType1(),
         start: range.start,
         end: range.end,

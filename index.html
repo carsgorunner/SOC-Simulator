@@ -14,11 +14,23 @@
 
   <!-- Plain scripts (no modules), so the app works by opening this file directly. Order matters. -->
   <script src="js/core/util.js"></script>
-  <script src="js/data/scenario.js"></script>
   <script src="js/data/frameworks.js"></script>
-  <script src="js/data/controls.js"></script>
-  <script src="js/data/interviews.js"></script>
-  <script src="js/data/planning.js"></script>
+  <script src="js/core/scenarios.js"></script>
+
+  <!-- Scenario packs. Each one registers itself with SOC.pack("<id>"). -->
+  <script src="js/scenarios/cobalt/scenario.js"></script>
+  <script src="js/scenarios/cobalt/controls.js"></script>
+  <script src="js/scenarios/cobalt/interviews.js"></script>
+  <script src="js/scenarios/cobalt/planning.js"></script>
+  <script src="js/scenarios/ironvale/scenario.js"></script>
+  <script src="js/scenarios/ironvale/controls.js"></script>
+  <script src="js/scenarios/ironvale/interviews.js"></script>
+  <script src="js/scenarios/ironvale/planning.js"></script>
+  <script src="js/scenarios/meridian/scenario.js"></script>
+  <script src="js/scenarios/meridian/controls.js"></script>
+  <script src="js/scenarios/meridian/interviews.js"></script>
+  <script src="js/scenarios/meridian/planning.js"></script>
+
   <script src="js/core/state.js"></script>
   <script src="js/core/components.js"></script>
   <script src="js/phases/00_intro.js"></script>

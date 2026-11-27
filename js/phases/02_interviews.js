@@ -96,7 +96,7 @@ SOC.phases = SOC.phases || {};
                   ? h("p", null, "I've added the ones you missed from last year's workpapers: ", missing.map((c) => `${c.id} (${c.name})`).join(", "), ". Next time, ask each owner about every process they own.")
                   : h("p", null, "Excellent. A complete inventory of controls.")),
               ui.nextBar("Map controls to objectives / criteria →", finish))
-          : ui.nextBar("Finish walkthroughs", finish, true, "End all five meetings to continue."));
+          : ui.nextBar("Finish walkthroughs", finish, true, `End all ${people.length} meetings to continue.`));
     },
   };
 })();

@@ -158,6 +158,16 @@ select { font: inherit; padding: 7px 10px; border-radius: 8px; border: 1px solid
 .steps li b { display: block; }
 .steps li span { color: var(--ink-2); font-size: 0.92rem; }
 
+/* Scenario picker */
+.scenario-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.scenario { text-align: left; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+.scenario:hover { border-color: var(--accent); }
+.scenario.active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
+.scenario-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.scenario-report { font-weight: 600; font-size: 0.85rem; color: var(--accent); }
+.scenario-teaches { margin: 4px 0 0; padding-left: 1.1em; font-size: 0.82rem; color: var(--ink-2); }
+.pill.muted-pill { background: var(--bg); color: var(--muted); }
+
 /* Interviews */
 .tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
 .tab { display: flex; align-items: center; gap: 6px; padding: 6px 12px 6px 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); cursor: pointer; color: var(--ink); }
@@ -193,6 +203,8 @@ tr.row-bad td { background: var(--bad-soft); }
 tr.row-warn td { background: var(--warn-soft); }
 tr.row-flag td { background: var(--accent-soft); }
 .flag-cell { text-align: center; width: 70px; }
+table.evidence td { white-space: nowrap; }
+table.evidence td.small { white-space: normal; min-width: 260px; } /* the Result explanation column */
 .cell-title { font-weight: 600; }
 table.mapping select { width: 100%; min-width: 220px; }
 .ref { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; font-size: 0.86rem; }

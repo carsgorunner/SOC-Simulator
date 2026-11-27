@@ -19,6 +19,8 @@ SOC.phases = SOC.phases || {};
     const included = SOC.descriptionItems.filter((d) => (soc1 ? d.soc1 : d.soc2));
     const exceptions = SOC.inScopeControls().filter((c) => SOC.exceptionCount(c) > 0);
 
+    const sub = sc.subservice;
+    const inclusive = SOC.isInclusive();
     const failedText = failed.map((id) => (soc1 ? `${id} (${SOC.objectiveById(id).name})` : id)).join(", ");
 
     return h("article", { class: "report-doc" },
@@ -30,29 +32,34 @@ SOC.phases = SOC.phases || {};
 
       h("h2", null, "Section 1: Independent Service Auditor's Report"),
       h("p", null, h("b", null, "Scope. "), `We examined ${org.short}'s description of its ${org.product} system ${when} and the suitability of the design${t1 ? "" : " and operating effectiveness"} of the controls stated in the description to achieve the related ${what}.`),
-      h("p", null, h("b", null, "Subservice organization. "), `${org.short} uses ${sc.subservice.name} for infrastructure hosting. The description excludes the controls of ${sc.subservice.name} (the carve-out method). It does include the complementary subservice organization controls that ${org.short} assumes in its design. We did not evaluate the controls at ${sc.subservice.name}.`),
+      h("p", null, h("b", null, "Subservice organization. "), inclusive
+        ? `${org.short} uses ${sub.name} for ${sub.usedFor}. The description includes the relevant controls of ${sub.name} (the inclusive method), and our examination covered them. ${sub.name}${sub.name.endsWith("s") ? "'" : "'s"} management has provided its own assertion, included in Section 2.`
+        : `${org.short} uses ${sub.name} for ${sub.usedFor}. The description excludes the controls of ${sub.name} (the carve-out method). It does include the complementary subservice organization controls that ${org.short} assumes in its design. We did not evaluate the controls at ${sub.name}.`),
       h("p", null, h("b", null, "Complementary user entity controls. "), `Some ${what} can only be achieved if user entities perform the complementary controls described in Section 3. We did not evaluate those controls.`),
       h("p", null, h("b", null, "Responsibilities. "), `${org.short}'s management is responsible for the description, its assertion (Section 2), and for designing${t1 ? "" : ", implementing and operating"} controls. Our responsibility is to express an opinion based on our examination, which we performed under attestation standards established by the AICPA. We are required to be independent and to meet our ethical responsibilities.`),
       h("p", null, h("b", null, "Inherent limitations. "), "Controls may not prevent, or detect and correct, every error or omission. Projecting our evaluation to future periods carries the risk that controls become inadequate or fail."),
       t1 ? null : h("p", null, h("b", null, "Tests of controls. "), "The specific controls we tested, and the nature, timing and results of those tests, are listed in Section 4."),
       opinion === "qualified"
-        ? h("p", null, h("b", null, "Basis for qualified opinion. "), `Forge branch protection was turned off from early March to March 25, 2026. Production changes deployed during that time were not peer reviewed or approved. As a result, controls were not operating effectively to achieve ${failedText} during the period.`)
+        ? h("p", null, h("b", null, "Basis for qualified opinion. "), `${SOC.text.qualifiedBasis} As a result, controls were not operating effectively to achieve ${failedText} during the period.`)
         : null,
       h("p", null, h("b", null, opinion === "qualified" ? "Qualified opinion. " : "Opinion. "),
-        `In our opinion, ${opinion === "qualified" ? "except for the matter described in the preceding paragraph, " : ""}in all material respects: (a) the description fairly presents the ${org.product} system ${t1 ? "as designed and implemented" : ""} ${when}; (b) the controls were suitably designed to provide reasonable assurance that the ${what} would be achieved if the controls operated effectively and user entities and the subservice organization applied the complementary controls${t1 ? "." : "; and (c) the controls operated effectively to provide reasonable assurance that the " + what + " were achieved " + when + "."}`),
+        `In our opinion, ${opinion === "qualified" ? "except for the matter described in the preceding paragraph, " : ""}in all material respects: (a) the description fairly presents the ${org.product} system ${t1 ? "as designed and implemented" : ""} ${when}; (b) the controls were suitably designed to provide reasonable assurance that the ${what} would be achieved if the controls operated effectively and user entities${inclusive ? "" : " and the subservice organization"} applied the complementary controls${t1 ? "." : "; and (c) the controls operated effectively to provide reasonable assurance that the " + what + " were achieved " + when + "."}`),
       h("p", null, h("b", null, "Restricted use. "), soc1
         ? `This report is intended only for ${org.short}, its user entities during the period, and their auditors.`
         : `This report is intended only for ${org.short} and for user entities, prospective customers and others who understand the system and the trust services criteria.`),
 
       h("h2", null, "Section 2: Management's Assertion"),
-      h("p", null, `We have prepared the accompanying description of ${org.short}'s ${org.product} system ${when}. We confirm, to the best of our knowledge and belief, that the description fairly presents the system; that the controls were suitably designed to achieve the ${what}, assuming user entities and ${sc.subservice.name} apply the complementary controls${t1 ? "" : "; and that the controls operated effectively"}${opinion === "qualified" ? `, except for the deviations affecting ${failedText} described in Section 4` : ""}. The controls of ${sc.subservice.name} are excluded from the description.`),
+      h("p", null, `We have prepared the accompanying description of ${org.short}'s ${org.product} system ${when}. We confirm, to the best of our knowledge and belief, that the description fairly presents the system; that the controls were suitably designed to achieve the ${what}, assuming user entities${inclusive ? "" : ` and ${sub.name}`} apply the complementary controls${t1 ? "" : "; and that the controls operated effectively"}${opinion === "qualified" ? `, except for the deviations affecting ${failedText} described in Section 4` : ""}. ${inclusive ? `The description includes the relevant controls of ${sub.name}.` : `The controls of ${sub.name} are excluded from the description.`}`),
+      inclusive
+        ? h("p", null, h("em", null, `Assertion of ${sub.name} management: `), `We confirm that the portions of the description that relate to the services we provide to ${org.short} fairly present those services, and that our controls described there were suitably designed${t1 ? "" : " and operated effectively"} ${when}.`)
+        : null,
 
       h("h2", null, "Section 3: Description of the System"),
       h("ul", null, included.map((d) => h("li", null, d.text))),
       h("h3", null, "Complementary user entity controls"),
       h("ul", null, SOC.cuecCandidates.filter((u) => u.correct).map((u) => h("li", null, u.text))),
-      h("h3", null, "Complementary subservice organization controls"),
-      h("ul", null, SOC.csocCandidates.filter((u) => u.correct).map((u) => h("li", null, u.text))),
+      SOC.csocCandidates.length ? h("h3", null, "Complementary subservice organization controls") : null,
+      SOC.csocCandidates.length ? h("ul", null, SOC.csocCandidates.filter((u) => u.correct).map((u) => h("li", null, u.text))) : null,
 
       h("h2", null, `Section 4: ${soc1 ? "Control Objectives" : "Trust Services Criteria"}, Controls, Tests and Results`),
       SOC.section4Groups().map((g) => h("div", { class: "s4-group" },
@@ -89,8 +96,12 @@ SOC.phases = SOC.phases || {};
           h("p", null, "Good work. A few things to take with you:"),
           h("ul", { class: "tight" },
             h("li", null, "Exceptions and a modified opinion aren't the same thing. The question is whether the objective or criterion was still achieved."),
-            h("li", null, "Ask walkthrough questions about what changed or broke. The March branch protection gap was only visible if you asked."),
-            h("li", null, SOC.isType1() ? "Try a Type 2 next. Testing across the whole period tells a different story." : `Try the ${SOC.isSOC1() ? "SOC 2" : "SOC 1"} engagement next: same company, different lens.`))),
+            h("li", null, SOC.text.lesson),
+            h("li", null, SOC.isType1()
+              ? "Try a Type 2 next. Testing across the whole period tells a different story."
+              : SOC.current.reports.length > 1
+                ? `Try the ${SOC.isSOC1() ? "SOC 2" : "SOC 1"} engagement next: same company, different lens.`
+                : "Try another client next. Pick one from the Briefing page."))),
         h("div", { class: "row-end no-print" },
           ui.btn("Print / save as PDF", () => window.print(), { kind: "secondary" }),
           ui.btn("Start a new engagement", () => { if (confirm("Start over? This clears all progress.")) { SOC.resetGame(); SOC.render(); } })),

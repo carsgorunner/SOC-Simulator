@@ -31,7 +31,7 @@ SOC.phases = SOC.phases || {};
       const allRight = SOC.controls.every((c) => SOC.correctMapping(c).includes(s.mapping[c.id]));
 
       const reference = soc1
-        ? ui.card(h("h2", null, "Cobalt Harbor's control objectives"), h("p", { class: "muted" }, "Written by management. You judged them reasonable during planning."),
+        ? ui.card(h("h2", null, `${SOC.scenario.serviceOrg.short}'s control objectives`), h("p", { class: "muted" }, "Written by management. You judged them reasonable during planning."),
             h("dl", { class: "ref" }, SOC.frameworks.soc1.objectives.map((o) => [h("dt", null, `${o.id}: ${o.name}`), h("dd", null, o.text)])))
         : ui.card(h("h2", null, "Trust Services Criteria (excerpt)"), h("p", { class: "muted" }, `In scope: ${s.engagement.categories.join(", ")}. Criteria from other categories are listed too. A control that only supports an out-of-scope category is "not in scope".`),
             h("dl", { class: "ref" }, SOC.frameworks.soc2.criteria.map((c) => [h("dt", { class: s.engagement.categories.includes(c.cat) ? "" : "muted" }, `${c.id} · ${c.cat}`), h("dd", null, c.text)])));

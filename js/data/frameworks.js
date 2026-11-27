@@ -7,15 +7,9 @@ SOC.frameworks = {
     standard: "SSAE 18, AT-C 320",
     focus: "Controls at a service organization that are relevant to user entities' internal control over financial reporting (ICFR).",
     readers: "User entities' management and their financial statement auditors (user auditors).",
-    // In SOC 1 the service organization writes its own control objectives.
-    objectives: [
-      { id: "CO1", name: "Payroll input", text: "Controls provide reasonable assurance that client payroll input is authorized and recorded completely and accurately." },
-      { id: "CO2", name: "Processing and output", text: "Controls provide reasonable assurance that payroll is calculated accurately and that funding and reports are delivered completely and on time." },
-      { id: "CO3", name: "Logical access", text: "Controls provide reasonable assurance that logical access to payroll programs and data is restricted to authorized individuals." },
-      { id: "CO4", name: "Change management", text: "Controls provide reasonable assurance that changes to applications and infrastructure are authorized, tested, approved and implemented properly." },
-      { id: "CO5", name: "Computer operations", text: "Controls provide reasonable assurance that processing is scheduled and monitored, data is backed up, and problems are resolved." },
-      { id: "CO6", name: "Tax filing", text: "Controls provide reasonable assurance that client payroll tax filings are calculated accurately and submitted on time." },
-    ],
+    // In SOC 1 the service organization writes its own control objectives,
+    // so each scenario pack supplies them (loaded in by SOC.loadScenario).
+    objectives: [],
   },
 
   soc2: {
@@ -30,7 +24,7 @@ SOC.frameworks = {
       { id: "Confidentiality", desc: "Information designated as confidential is protected (C1)." },
       { id: "Privacy", desc: "Personal information is collected, used, kept and disposed of properly (P1–P8)." },
     ],
-    // A representative subset of the criteria, enough for this scenario.
+    // A representative subset of the criteria, enough for the bundled scenarios.
     criteria: [
       { id: "CC1.4", cat: "Security", text: "The entity shows a commitment to attract, develop and retain competent individuals." },
       { id: "CC2.2", cat: "Security", text: "The entity communicates information about internal control, including objectives and responsibilities, internally." },
@@ -39,14 +33,20 @@ SOC.frameworks = {
       { id: "CC6.1", cat: "Security", text: "The entity implements logical access security software, infrastructure and architectures to protect information assets." },
       { id: "CC6.2", cat: "Security", text: "Before issuing credentials, the entity registers and authorizes new users. It removes credentials when access is no longer authorized." },
       { id: "CC6.3", cat: "Security", text: "The entity authorizes, modifies or removes access based on roles, responsibilities and least privilege." },
+      { id: "CC6.4", cat: "Security", text: "The entity restricts physical access to facilities and protected information assets to authorized personnel." },
+      { id: "CC6.5", cat: "Security", text: "The entity discontinues logical and physical protections over assets only after the ability to read or recover data has been removed." },
+      { id: "CC7.2", cat: "Security", text: "The entity monitors system components for anomalies that indicate malicious acts, natural disasters or errors." },
       { id: "CC7.3", cat: "Security", text: "The entity evaluates security events to decide whether they are incidents." },
       { id: "CC7.4", cat: "Security", text: "The entity responds to identified security incidents with a defined incident response program." },
       { id: "CC8.1", cat: "Security", text: "The entity authorizes, designs, develops, configures, documents, tests, approves and implements changes." },
+      { id: "A1.1", cat: "Availability", text: "The entity maintains, monitors and evaluates current processing capacity and use of system components." },
       { id: "A1.2", cat: "Availability", text: "The entity manages environmental protections, software, data backup and recovery infrastructure." },
       { id: "A1.3", cat: "Availability", text: "The entity tests recovery plan procedures that support system recovery." },
       { id: "PI1.2", cat: "Processing Integrity", text: "Policies and procedures over system inputs produce complete and accurate inputs." },
       { id: "PI1.3", cat: "Processing Integrity", text: "Policies and procedures over processing produce results that meet specifications." },
       { id: "PI1.4", cat: "Processing Integrity", text: "Policies and procedures make outputs available completely, accurately and on time." },
+      { id: "C1.1", cat: "Confidentiality", text: "The entity identifies and maintains confidential information to meet its confidentiality objectives." },
+      { id: "C1.2", cat: "Confidentiality", text: "The entity disposes of confidential information to meet its confidentiality objectives." },
     ],
   },
 

@@ -4,9 +4,9 @@
  */
 window.SOC = window.SOC || {};
 
-SOC.interviewBudget = 30; // minutes per meeting: enough for the good questions plus a couple of misses
+SOC.pack("cobalt").interviewBudget = 30; // minutes per meeting: enough for the good questions plus a couple of misses
 
-SOC.leads = {
+SOC.pack("cobalt").leads = {
   "L-TERM": { text: "HR says managers sometimes forget to file termination forms on time, so IT hears about some departures late.", control: "C-02" },
   "L-BRANCH": { text: "Forge branch protection was turned off for about 3 weeks in March during the repository migration.", control: "C-05" },
   "L-TRAIN": { text: "Training reminders stopped sending for a while after the move to a new learning platform in spring 2026.", control: "C-11" },
@@ -14,9 +14,9 @@ SOC.leads = {
   "L-EMERG": { text: "Emergency changes can go out first and get approved within 2 business days afterward.", control: "C-05" },
 };
 
-SOC.interviews = {
+SOC.pack("cobalt").interviews = {
   dana: {
-    intro: "Dana has a reconciliation open on one monitor and the tax calendar on the other. \"I have 40 minutes. What do you need?\"",
+    intro: "Dana has a reconciliation open on one monitor and the tax calendar on the other. \"I have 30 minutes. What do you need?\"",
     questions: [
       { id: "d1", q: "Can you walk me through what happens after a client approves a payroll run?", cost: 8, quality: "good",
         a: "The client approves in HarborPay, which works out gross-to-net and builds the register. We pull the funding file the bank received and reconcile it to the register for every run. Joel prepares it, and I review and sign off, normally the same day.",

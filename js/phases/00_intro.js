@@ -14,17 +14,38 @@ SOC.phases.intro = {
       ["Build the report", "Form an opinion, review management's assertion, build the system description and list the complementary controls."],
     ];
 
+    function pickScenario(id) {
+      if (id === SOC.state.scenarioId) return;
+      if (SOC.hasProgress() && !confirm("Switch clients? This clears your progress on the current engagement.")) return;
+      SOC.startScenario(id);
+      SOC.render();
+    }
+
+    const picker = ui.card(
+      h("h2", null, "Choose your client"),
+      h("div", { class: "scenario-grid" }, SOC.packOrder.map((id) => {
+        const m = SOC.packs[id].meta;
+        const active = id === SOC.state.scenarioId;
+        return h("button", { type: "button", class: "scenario" + (active ? " active" : ""), "aria-pressed": active ? "true" : "false", onclick: () => pickScenario(id) },
+          h("div", { class: "scenario-top" }, h("b", null, m.title), ui.pill(m.difficulty, active ? "" : "muted-pill")),
+          h("div", { class: "small" }, m.industry),
+          h("div", { class: "scenario-report" }, m.reports),
+          h("ul", { class: "scenario-teaches" }, m.teaches.map((t) => h("li", null, t))));
+      })));
+
     return h("div", null,
       ui.header("Day 1 · Engagement briefing", "Welcome to the SOC audit team",
-        `You're a new ${sc.player.title} at ${sc.auditFirm}. Your first engagement is a SOC examination of ${org.name}. You'll run it from start to finish: scoping, interviews, testing and the final report.`),
+        `You're a new ${sc.player.title} at ${sc.auditFirm}. Pick a client below, then run the SOC examination from start to finish: scoping, interviews, testing and the final report.`),
+      picker,
 
       ui.mentor(
         h("p", null, "Glad to have you. A SOC report is an independent auditor's opinion about a service organization's controls. Their customers (the ", h("em", null, "user entities"), ") rely on it so they don't each have to audit the vendor themselves."),
         h("p", null, "I'll be checking your work as you go. Mistakes are fine here. That's the point of a first engagement.")),
 
       ui.card(
-        h("h2", null, "The client"),
-        h("p", null, h("b", null, org.name), ": ", org.summary),
+        h("h2", null, `The client: ${org.name}`),
+        h("p", null, org.summary),
+        h("p", { class: "small" }, h("b", null, "Subservice organization: "), `${sc.subservice.name}, ${sc.subservice.role}. ${sc.subservice.note}`),
         h("div", { class: "grid-2" },
           h("div", null, h("h3", null, "In-scope systems"),
             h("ul", { class: "tight" }, sc.systems.map((s) => h("li", null, h("b", null, s.name), ` (${s.kind}): ${s.desc}`)))),

@@ -1,7 +1,7 @@
 /* Planning and scoping decisions, plus the content used in the report builder. */
 window.SOC = window.SOC || {};
 
-SOC.clientMemo = {
+SOC.pack("cobalt").memo = {
   from: "Rachel Amsel, CFO, Cobalt Harbor Payroll",
   to: "Ashgrove & Vale LLP",
   subject: "Assurance reporting request",
@@ -13,7 +13,7 @@ SOC.clientMemo = {
   ],
 };
 
-SOC.planningQuestions = [
+SOC.pack("cobalt").planningQuestions = [
   {
     id: "audience1",
     prompt: "Which report answers the questions from customers' financial statement auditors?",
@@ -84,7 +84,7 @@ SOC.planningQuestions = [
   },
 ];
 
-SOC.periodOptions = {
+SOC.pack("cobalt").periodOptions = {
   Type2: [
     { id: "fy", label: "October 1, 2025 – September 30, 2026", correct: true, fb: "Right. This matches the full fiscal year the CFO asked for." },
     { id: "short", label: "September 1 – September 30, 2026", fb: "One month is too short to show controls worked across the year. Most first Type 2 reports cover at least 3–6 months, and this client asked for the full year." },
@@ -96,7 +96,7 @@ SOC.periodOptions = {
   ],
 };
 
-SOC.descriptionItems = [
+SOC.pack("cobalt").descriptionItems = [
   { id: "services", text: "Types of services provided (payroll processing, funding, tax filing)", soc1: true, soc2: true, why: "Every description starts with what the system does." },
   { id: "commitments", text: "Principal service commitments and system requirements (e.g., the 99.9% uptime SLA)", soc1: false, soc2: true, why: "Required by the SOC 2 description criteria (DC 200). The criteria are tested against these commitments." },
   { id: "transactions", text: "Classes of transactions processed and the related accounting records", soc1: true, soc2: false, why: "A SOC 1 description has to explain how transactions flow, because user auditors need it for ICFR." },
@@ -112,7 +112,7 @@ SOC.descriptionItems = [
   { id: "pricing", text: "Customer pricing tiers", soc1: false, soc2: false, why: "Commercial information that has nothing to do with the system's controls." },
 ];
 
-SOC.cuecCandidates = [
+SOC.pack("cobalt").cuecCandidates = [
   { id: "u1", text: "Clients review and approve payroll registers before each payroll run is released.", correct: true, why: "Cobalt Harbor assumes clients check their own payroll output." },
   { id: "u2", text: "Clients promptly remove or change their own employees' HarborPay portal access when those people leave or change roles.", correct: true, why: "Cobalt Harbor can't know when a client's staff leave. The client controls its own portal users." },
   { id: "u3", text: "Clients are responsible for the accuracy and authorization of the pay rates and hours they submit.", correct: true, why: "The edit checks catch unusual values, but whether the input is authorized is the client's job." },
@@ -120,14 +120,14 @@ SOC.cuecCandidates = [
   { id: "u5", text: "Clients review and approve HarborPay code changes.", correct: false, why: "Change management is Cobalt Harbor's control (C-05). Clients don't approve vendor code." },
 ];
 
-SOC.csocCandidates = [
+SOC.pack("cobalt").csocCandidates = [
   { id: "s1", text: "Stratus restricts physical access to data centers to authorized personnel.", correct: true, why: "Physical security is a Stratus responsibility that Cobalt Harbor relies on." },
   { id: "s2", text: "Stratus maintains environmental protections (power, cooling, fire suppression).", correct: true, why: "Environmental controls sit with the hosting provider." },
   { id: "s3", text: "Stratus approves HarborPay code changes before deployment.", correct: false, why: "Stratus has no part in Cobalt Harbor's software changes." },
 ];
 
 // Management's draft assertion. Some statements are wrong; the player has to find them.
-SOC.assertionStatements = function (isType1, periodLabel) {
+SOC.pack("cobalt").assertionStatements = function (isType1, periodLabel) {
   return [
     { id: "a1", text: isType1
         ? `The description fairly presents the HarborPay system as of ${periodLabel}.`
