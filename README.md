@@ -2,6 +2,8 @@
 
 A single-player training simulator that walks you through a SOC 1 or SOC 2 examination from start to finish. You play a new audit associate at a fictional CPA firm (Ashgrove & Vale LLP) and pick one of three fictional clients.
 
+**▶ Play it in your browser: https://carsgorunner.github.io/SOC-Simulator/** (nothing to install; progress saves in your browser)
+
 ## Scenarios
 
 | Client | Industry | Report | Difficulty | What it teaches |
